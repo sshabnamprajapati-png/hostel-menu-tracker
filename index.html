@@ -5,60 +5,130 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hostel Mess Menu Tracker</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #f4f6f8; color: #1f2937; margin: 0; padding: 20px; }
-    .container { max-width: 500px; margin: 20px auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-    h1 { font-size: 1.5rem; margin-bottom: 4px; color: #111827; }
-    p.sub { color: #6b7280; font-size: 0.9rem; margin-top: 0; margin-bottom: 20px; }
-    select { width: 100%; padding: 10px; font-size: 1rem; border-radius: 8px; border: 1px solid #d1d5db; margin-bottom: 20px; }
-    .meal-card { background: #f9fafb; border-left: 4px solid #f97316; padding: 12px 16px; border-radius: 8px; margin-bottom: 12px; }
-    .meal-title { font-weight: 700; font-size: 0.95rem; color: #ea580c; }
-    .meal-items { margin-top: 4px; font-size: 0.95rem; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #f4f6f8; color: #1f2937; padding: 20px; display: flex; justify-content: center; }
+    .container { max-width: 480px; width: 100%; background: #ffffff; border-radius: 16px; padding: 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    h1 { font-size: 1.5rem; color: #111827; margin-bottom: 6px; text-align: center; }
+    .subtitle { font-size: 0.9rem; color: #6b7280; text-align: center; margin-bottom: 20px; }
+    .controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 10px; }
+    select { flex: 1; padding: 10px 12px; font-size: 1rem; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; }
+    button { padding: 10px 14px; font-size: 0.95rem; background: #2563eb; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    .meal-card { background: #f9fafb; border-left: 4px solid #2563eb; padding: 14px 16px; border-radius: 10px; margin-bottom: 12px; }
+    .meal-title { font-weight: 700; font-size: 1rem; color: #1e3a8a; margin-bottom: 4px; display: flex; justify-content: space-between; }
+    .meal-time { font-weight: 400; font-size: 0.8rem; color: #6b7280; }
+    .meal-items { font-size: 0.95rem; color: #374151; line-height: 1.4; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Hostel Mess Menu Tracker</h1>
-    <p class="sub">Check daily breakfast, lunch, snacks, and dinner in one click.</p>
-    
-    <label for="daySelect"><strong>Select Day:</strong></label>
-    <select id="daySelect" onchange="updateMenu()">
-      <option value="Monday">Monday</option>
-      <option value="Tuesday">Tuesday</option>
-      <option value="Wednesday">Wednesday</option>
-      <option value="Thursday">Thursday</option>
-      <option value="Friday">Friday</option>
-      <option value="Saturday">Saturday</option>
-      <option value="Sunday">Sunday</option>
-    </select>
+    <h1>Hostel Mess Menu</h1>
+    <p class="subtitle" id="statusText">Showing today's meals</p>
 
-    <div id="menuDisplay"></div>
+    <div class="controls">
+      <select id="daySelect" aria-label="Select Day">
+        <option value="Monday">Monday</option>
+        <option value="Tuesday">Tuesday</option>
+        <option value="Wednesday">Wednesday</option>
+        <option value="Thursday">Thursday</option>
+        <option value="Friday">Friday</option>
+        <option value="Saturday">Saturday</option>
+        <option value="Sunday">Sunday</option>
+      </select>
+      <button id="todayBtn">Today</button>
+    </div>
+
+    <div id="menuContainer"></div>
   </div>
 
   <script>
-    const menuData = {
-      Monday: { Breakfast: "Poha, Jalebi & Tea", Lunch: "Rajma, Rice, Roti, Salad", Snacks: "Samosa & Chutney", Dinner: "Aloo Gobhi, Dal Tadka, Roti" },
-      Tuesday: { Breakfast: "Aloo Paratha & Curd", Lunch: "Kadhi Pakora, Jeera Rice, Roti", Snacks: "Bread Pakora & Tea", Dinner: "Paneer Butter Masala, Roti, Kheer" },
-      Wednesday: { Breakfast: "Idli Sambar & Coconut Chutney", Lunch: "Chole, Bhature / Roti, Rice", Snacks: "Bhel Puri & Coffee", Dinner: "Mix Veg, Dal Fry, Roti" },
-      Thursday: { Breakfast: "Upma & Banana", Lunch: "Dal Makhani, Pulao, Roti", Snacks: "Veg Sandwich & Tea", Dinner: "Egg Curry / Matar Paneer, Roti" },
-      Friday: { Breakfast: "Puri Sabzi & Tea", Lunch: "Soyabean Curry, Rice, Roti", Snacks: "Maggi & Cold Coffee", Dinner: "Bhindi Masala, Dal, Roti" },
-      Saturday: { Breakfast: "Masala Dosa & Sambar", Lunch: "Khichdi, Papad, Achar, Curd", Snacks: "Poha & Tea", Dinner: "Chana Masala, Jeera Rice, Roti" },
-      Sunday: { Breakfast: "Chole Kulche & Lassi", Lunch: "Veg Biryani, Raita, Salad", Snacks: "Pastry / Biscuit & Tea", Dinner: "Special Thali (Paneer, Dal, Puri, Sweet)" }
+    const weeklyMenu = {
+      Monday: {
+        Breakfast: "Aloo Paratha, Curd, Pickle, Tea/Coffee",
+        Lunch: "Rajma Masala, Jeera Rice, Roti, Boondi Raita, Salad",
+        Snacks: "Samosa, Mint Chutney, Masala Chai",
+        Dinner: "Mix Veg, Dal Tadka, Roti, Rice, Gulab Jamun"
+      },
+      Tuesday: {
+        Breakfast: "Poha, Jalebi, Boiled Eggs / Sprouts, Tea",
+        Lunch: "Kadhi Pakora, Plain Rice, Roti, Aloo Jeera, Papad",
+        Snacks: "Bread Pakora, Tomato Ketchup, Tea",
+        Dinner: "Matar Paneer, Dal Fry, Roti, Pulao, Salad"
+      },
+      Wednesday: {
+        Breakfast: "Idli, Sambhar, Coconut Chutney, Coffee",
+        Lunch: "Chole, Bhature / Roti, Rice, Mint Raita",
+        Snacks: "Veg Sandwich, Tea/Coffee",
+        Dinner: "Egg Curry / Shahi Paneer, Dal Makhani, Roti, Rice"
+      },
+      Thursday: {
+        Breakfast: "Paneer Paratha, Butter, Curd, Tea",
+        Lunch: "Dal Palak, Aloo Gobhi, Roti, Steamed Rice, Salad",
+        Snacks: "Bhel Puri, Nimbu Pani / Tea",
+        Dinner: "Soyabean Curry, Yellow Dal, Roti, Jeera Rice, Kheer"
+      },
+      Friday: {
+        Breakfast: "Masala Dosa, Sambhar, Chutney, Tea/Coffee",
+        Lunch: "Black Chana Masala, Puri / Roti, Rice, Raita",
+        Snacks: "Aloo Tikki Chaat, Tea",
+        Dinner: "Kadhai Paneer, Dal Tadka, Butter Roti, Rice, Ice Cream"
+      },
+      Saturday: {
+        Breakfast: "Chole Kulche, Pickle, Lassi / Tea",
+        Lunch: "Khichdi, Aloo Chokha, Papad, Pickle, Curd",
+        Snacks: "Macaroni / Pasta, Coffee",
+        Dinner: "Malai Kofta, Dal Fry, Roti, Veg Pulao, Salad"
+      },
+      Sunday: {
+        Breakfast: "Puri Sabzi, Halwa, Tea/Coffee",
+        Lunch: "Veg Biryani / Chicken Biryani, Mirchi Ka Salan, Raita",
+        Snacks: "Veg Cutlet, Chutney, Masala Chai",
+        Dinner: "Palak Paneer, Dal Tadka, Roti, Rice, Custard"
+      }
+    };
+
+    const mealTimings = {
+      Breakfast: "7:30 AM – 9:30 AM",
+      Lunch: "12:30 PM – 2:30 PM",
+      Snacks: "5:00 PM – 6:00 PM",
+      Dinner: "7:30 PM – 9:30 PM"
     };
 
     const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-    const today = days[new Date().getDay()];
-    document.getElementById("daySelect").value = today;
+    const daySelect = document.getElementById("daySelect");
+    const menuContainer = document.getElementById("menuContainer");
+    const statusText = document.getElementById("statusText");
+    const todayBtn = document.getElementById("todayBtn");
 
-    function updateMenu() {
-      const day = document.getElementById("daySelect").value;
-      const meals = menuData[day];
-      let html = "";
-      for (const [meal, items] of Object.entries(meals)) {
-        html += `<div class="meal-card"><div class="meal-title">${meal}</div><div class="meal-items">${items}</div></div>`;
-      }
-      document.getElementById("menuDisplay").innerHTML = html;
+    function getTodayName() {
+      return days[new Date().getDay()];
     }
-    updateMenu();
+
+    function renderMenu(day) {
+      const meals = weeklyMenu[day];
+      const today = getTodayName();
+      statusText.textContent = day === today ? `Today's Menu (${day})` : `Menu for ${day}`;
+      menuContainer.innerHTML = Object.entries(meals).map(([meal, items]) => `
+        <div class="meal-card">
+          <div class="meal-title">
+            <span>${meal}</span>
+            <span class="meal-time">${mealTimings[meal]}</span>
+          </div>
+          <div class="meal-items">${items}</div>
+        </div>
+      `).join("");
+    }
+
+    daySelect.addEventListener("change", (e) => renderMenu(e.target.value));
+    todayBtn.addEventListener("click", () => {
+      const today = getTodayName();
+      daySelect.value = today;
+      renderMenu(today);
+    });
+
+    const initialDay = getTodayName();
+    daySelect.value = initialDay;
+    renderMenu(initialDay);
   </script>
 </body>
 </html>
