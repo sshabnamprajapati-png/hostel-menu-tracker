@@ -16,3 +16,4 @@ College hostel students who want to check daily Breakfast, Lunch, Snacks, and Di
 ## How to Use
 1. Open the live demo link in any mobile or desktop browser.
 2. View today's meals right away, or select another day from the dropdown.
+Live Demo: https://github.io
